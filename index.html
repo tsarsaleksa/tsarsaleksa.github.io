@@ -92,8 +92,10 @@ details>div{padding:4px 0 6px}
         <input type="range" id="belanjaR" min="0" max="30000000" step="250000" aria-label="Geser belanja sebulan">
         <small>Pulsa, baju, sabun, skincare, jajanan kemasan. Jangan masukkan beras, sekolah, dokter, dan makan di restoran, karena tidak kena PPN.</small></div>
 
-      <details id="dTanah"><summary>Punya tanah selain rumah utama?</summary><div>
-        <div class="f"><label for="tanah">Nilai tanahnya, tanpa bangunan</label><div class="rp"><span>Rp</span><input id="tanah" inputmode="numeric" autocomplete="off"></div><small>Rumah utama keluarga bebas LVT, jadi jangan dimasukkan.</small></div>
+      <details id="dTanah"><summary>Punya tanah lain atau sawah?</summary><div>
+        <div class="f"><label for="tanah">Nilai tanahnya, tanpa bangunan</label><div class="rp"><span>Rp</span><input id="tanah" inputmode="numeric" autocomplete="off"></div><small>Rumah utama keluarga bebas LVT, jadi jangan dimasukkan. Sawah dan kebun diisi di bawah.</small></div>
+        <div class="f"><label for="luas">Sawah atau kebun yang kamu garap: <b id="luasT"></b></label><input type="range" id="luas" min="0" max="10" step="0.1"><small id="luasN"></small></div>
+        <div class="f" id="fHa" hidden><label for="ha">Nilai tanah per hektare</label><div class="rp"><span>Rp</span><input id="ha" inputmode="numeric" autocomplete="off"></div><small>Rp300 juta adalah rata-rata kasar nasional. Ganti dengan harga di daerahmu.</small></div>
         <div class="f"><label for="pbb">Semua PBB yang kamu bayar setahun</label><div class="rp"><span>Rp</span><input id="pbb" inputmode="numeric" autocomplete="off"></div><small>Termasuk PBB rumah utama. PBB dilebur ke LVT.</small></div>
       </div></details>
       <details id="dAsumsi" style="border-bottom:1.5px solid var(--line)"><summary>Ubah asumsi</summary><div>
@@ -150,7 +152,7 @@ details>div{padding:4px 0 6px}
   <p class="l">Uang yang kembali padamu tiap tahun, dalam juta rupiah. Tahun ke-1 dihitung sejak PGI memimpin eksekutif dan legislatif.</p>
   <div class="cols" id="cols" role="img"></div>
   <div class="yrs" id="yrs" aria-hidden="true"></div>
-  <div class="key"><p><b>Tahun ke-4</b>PPN menjadi 0% di skenario dasar.</p><p><b>Sekitar tahun ke-8</b>PPh pekerja dan UMKM menjadi 0%. Peluangnya 50% tercapai di tahun ke-10.</p><p><b>Rem otomatis</b>Kalau uang negara belum cukup, pajak turun lebih pelan. Jadwal ini simulasi.</p></div>
+  <div class="key"><p><b>Tahun ke-4</b>PPN menjadi 0% di skenario dasar.</p><p><b>Sekitar tahun ke-8</b>PPh pekerja dan UMKM menjadi 0%. Peluangnya 58% tercapai di tahun ke-10.</p><p><b>Rem otomatis</b>Kalau uang negara belum cukup, pajak turun lebih pelan. Jadwal ini simulasi.</p></div>
 </div></section>
 
 <style>
@@ -173,6 +175,7 @@ details>div{padding:4px 0 6px}
     <li><b>PPh UMKM</b>0,5% dari omzet di atas Rp500 juta setahun, sampai omzet Rp4,8 miliar. <a href="https://www.pajak.go.id/en/node/119950" target="_blank" rel="noopener">PP 20/2026</a></li>
     <li><b>PPN</b>Tarif efektif 11%, sudah termasuk di harga. Jadi PPN-nya belanja dikali 11/111. <a href="https://news.ddtc.co.id/berita/nasional/1824805/efek-dpp-nilai-lain-1112-ppn-rp9998-triliun-tak-dipungut-pada-2027" target="_blank" rel="noopener">DDTCNews</a></li>
     <li><b>LVT</b>Nilai tanah dikali 5% sebagai sewa setahun, lalu dikali tarif LVT. Di tarif 60%, hasilnya 3% dari nilai tanah.</li>
+    <li><b>Sawah dan kebun</b>Dua hektare pertama yang digarap sendiri bebas, kelebihannya kena. Batasnya mengikuti <a href="https://api-law.crpg.info/peraturan/uu/19/2013/pasal/12" target="_blank" rel="noopener">UU 19/2013</a>.</li>
     <li><b>Harga setelah PPN dihapus</b>Memakai 70%, dari <a href="https://doi.org/10.1007/s10797-023-09824-7" target="_blank" rel="noopener">Fuest, Neumeier, dan Stöhlker</a>.</li>
   </ul></div>
 </div></section>
@@ -200,8 +203,8 @@ details>div{padding:4px 0 6px}
 <script>
 {
 const $=i=>document.getElementById(i),J=1e6;
-const DEF={src:'gaji',gaji:12*J,omzet:60*J,kawin:0,tang:0,belanja:5*J,tanah:0,pbb:0,dtp:false,thr:true,lolos:70,tau:60,per:12,chip:2};
-const P=[['Mahasiswa',{src:'belum',belanja:1*J}],['Lulusan baru',{src:'gaji',gaji:5*J,belanja:2*J}],['Karyawan',{src:'gaji',gaji:12*J,belanja:5*J}],['Pemilik toko',{src:'usaha',omzet:80*J,belanja:6*J,kawin:1,tang:2}],['Punya tanah kosong',{src:'gaji',gaji:20*J,belanja:8*J,kawin:1,tang:1,tanah:2000*J,pbb:2*J}]];
+const DEF={src:'gaji',gaji:12*J,omzet:60*J,kawin:0,tang:0,belanja:5*J,tanah:0,luas:0,ha:300*J,pbb:0,dtp:false,thr:true,lolos:70,tau:60,per:12,chip:2};
+const P=[['Mahasiswa',{src:'belum',belanja:1*J}],['Lulusan baru',{src:'gaji',gaji:5*J,belanja:2*J}],['Karyawan',{src:'gaji',gaji:12*J,belanja:5*J}],['Pemilik toko',{src:'usaha',omzet:80*J,belanja:6*J,kawin:1,tang:2}],['Petani',{src:'usaha',omzet:5*J,belanja:1.5*J,kawin:1,tang:2,luas:.7,pbb:.1*J}],['Punya tanah kosong',{src:'gaji',gaji:20*J,belanja:8*J,kawin:1,tang:1,tanah:2000*J,pbb:2*J}]];
 let S={...DEF};
 
 // hitungan
@@ -210,9 +213,9 @@ const calc=s=>{
   let pph=0,inc=0;
   if(s.src==='gaji'){inc=s.gaji*(s.thr?13:12);pph=pph21(inc-Math.min(inc*.05,6*J)-(54+4.5*(s.kawin+s.tang))*J);if(s.dtp&&s.gaji<=10*J)pph=0}
   if(s.src==='usaha'){inc=s.omzet*12;pph=inc>4800*J?null:Math.max(0,inc-500*J)*.005}
-  const ppn=s.belanja*12*11/111,pbb=s.pbb,sewa=s.tanah*.05,lvt=sewa*s.tau/100,tahan=ppn*(1-s.lolos/100),p=pph||0;
+  const ppn=s.belanja*12*11/111,pbb=s.pbb,sewa=(s.tanah+Math.max(0,s.luas-2)*s.ha)*.05,lvt=sewa*s.tau/100,tahan=ppn*(1-s.lolos/100),p=pph||0;
   return{inc,pph,ppn,pbb,lvt,sewa,tahan,now:p+ppn+pbb,then:lvt+tahan,back:p+ppn+pbb-lvt-tahan}};
-const PPN=[1,.733,.367,0,0,0,0,0,0,0],PPH=[1,1,1,.939,.661,.422,.191,0,0,0];
+const PPN=[1,.730,.362,0,0,0,0,0,0,0],PPH=[1,1,1,.927,.645,.401,.166,0,0,0];
 const path=s=>{const c=calc(s);return PPN.map((q,i)=>{const t=i+1,ph=Math.min(1,i/7),tau=t<=8?.6:Math.min(s.tau/100,.6+.03*(t-8));return(c.pph||0)*(1-PPH[i])+c.ppn*(1-q)*s.lolos/100+(t>1?c.pbb:0)-c.sewa*tau*ph})};
 
 // tampilan
@@ -223,19 +226,20 @@ const row=(a,b,t)=>`<div class="r${t?' t':''}"><span>${a}</span><span>${b}</span
 const PER={1:'sebulan',12:'setahun',120:'dalam 10 tahun'};
 function draw(){
   const s=S,c=calc(s),k=s.per/12,up=c.back>=-500,w=PER[s.per];
-  for(const i of['gaji','omzet','belanja','tanah','pbb']){const e=$(i);if(document.activeElement!==e||+e.value.replace(/\D/g,'')!==s[i])e.value=f0(s[i]);const r=$(i+'R');if(r)r.value=s[i]}
+  for(const i of['gaji','omzet','belanja','tanah','pbb','ha']){const e=$(i);if(document.activeElement!==e||+e.value.replace(/\D/g,'')!==s[i])e.value=f0(s[i]);const r=$(i+'R');if(r)r.value=s[i]}
   $('kawin').value=s.kawin;$('tang').value=s.tang;$('dtp').checked=s.dtp;$('thr').checked=s.thr;$('lolos').value=s.lolos;$('lolosT').textContent=s.lolos+'%';
+  const ha=x=>x.toLocaleString('id-ID',{maximumFractionDigits:1})+' hektare',lebih=Math.max(0,s.luas-2);$('luas').value=s.luas;$('luasT').textContent=ha(s.luas);$('fHa').hidden=!lebih;$('luasN').textContent=lebih?`Dua hektare pertama bebas. Yang kena LVT ${ha(lebih)}.`:'Dua hektare pertama tiap keluarga petani bebas LVT.';
   for(const g of['src','tau','per'])for(const b of $(g).children)b.setAttribute('aria-pressed',String(b.dataset.v===String(s[g])));
   [...$('chips').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s.chip)));
   $('fGaji').hidden=$('fStatus').hidden=s.src!=='gaji';$('fOmzet').hidden=s.src!=='usaha';$('fDtp').hidden=s.gaji>10*J;
   $('umkm').textContent=c.pph===null?'Omzetmu di atas Rp4,8 miliar setahun. Pajaknya dihitung dari laba, jadi PPh-nya tidak dihitung di sini.':'UMKM perorangan: PPh 0,5% dari omzet di atas Rp500 juta setahun.';
   $('now').innerHTML=(s.src!=='belum'?row('PPh',c.pph===null?'tidak dihitung':rp(c.pph*k)):'')+row('PPN di harga belanja',rp(c.ppn*k))+(c.pbb?row('PBB',rp(c.pbb*k)):'')+row('Jumlah',rp(c.now*k),1);
-  $('then').innerHTML=(s.src!=='belum'?row('PPh','Rp0'):'')+row('PPN','Rp0')+(s.tanah?row('LVT tanah lain',rp(c.lvt*k)):row('LVT rumah utama','Rp0'))+row('Harga yang belum turun',rp(c.tahan*k))+row('Jumlah',rp(c.then*k),1);
+  $('then').innerHTML=(s.src!=='belum'?row('PPh','Rp0'):'')+row('PPN','Rp0')+(c.lvt?row(s.tanah?'LVT tanah lain':'LVT sawah di atas 2 ha',rp(c.lvt*k)):row(s.luas?'LVT rumah dan sawah':'LVT rumah utama','Rp0'))+row('Harga yang belum turun',rp(c.tahan*k))+row('Jumlah',rp(c.then*k),1);
   $('back').className='back'+(up?'':' neg');
   $('backL').textContent=(up?'Kembali ke kamu ':'Kamu bayar lebih ')+w;
   $('amt').textContent=big(c.back*k);
   const hari=c.inc&&s.src==='gaji'?Math.round(c.back/(c.inc/(s.thr?13:12))*22):0;
-  $('note').textContent=!up?'Tanah selain rumah utama kena LVT, dipakai atau tidak. Tanahnya perlu disewakan, dipakai usaha, atau dijual ke yang mau memakai.':s.src==='belum'?'Belum punya gaji pun kamu sudah membayar pajak setiap kali belanja.':hari>0?`Setara ${hari} hari kerja setahun yang hasilnya kembali kamu pegang.`:s.src==='usaha'&&c.ppn>(c.pph||0)?'Yang paling banyak kembali datang dari PPN di harga belanjamu, bukan dari PPh usaha.':'Pajakmu sekarang sudah kecil, jadi kembaliannya juga kecil.';
+  $('note').textContent=!up&&!s.tanah&&s.luas>2?'Yang kena hanya kelebihan di atas dua hektare. Dividen kerja untuk keluarga rentan belum dihitung di sini.':!up?'Tanah selain rumah utama kena LVT, dipakai atau tidak. Tanahnya perlu disewakan, dipakai usaha, atau dijual ke yang mau memakai.':s.src==='belum'?'Belum punya gaji pun kamu sudah membayar pajak setiap kali belanja.':hari>0?`Setara ${hari} hari kerja setahun yang hasilnya kembali kamu pegang.`:s.src==='usaha'&&c.ppn>(c.pph||0)?'Yang paling banyak kembali datang dari PPN di harga belanjamu, bukan dari PPh usaha.':'Pajakmu sekarang sudah kecil, jadi kembaliannya juga kecil.';
   $('barL').textContent=up?'Kembali '+w:'Bayar lebih '+w;$('barA').textContent=big(c.back*k);
   // grafik
   const v=path(s).map(x=>x/J),mx=Math.max(0,...v),mn=Math.min(0,...v),sp=(mx-mn)||1,H=250,p1=26,p2=mn<-.05?26:4,h=H-p1-p2,z=p1+h*mx/sp;
@@ -246,9 +250,9 @@ function draw(){
 const set=(o,keep)=>{S={...S,...o};if(!keep)S.chip=-1;draw()};
 
 $('chips').innerHTML=P.map(p=>`<button type="button">${p[0]}</button>`).join('');
-[...$('chips').children].forEach((b,i)=>b.onclick=()=>{S={...DEF,per:S.per,lolos:S.lolos,tau:S.tau,...P[i][1],chip:i};if(S.tanah)$('dTanah').open=true;draw()});
+[...$('chips').children].forEach((b,i)=>b.onclick=()=>{S={...DEF,per:S.per,lolos:S.lolos,tau:S.tau,...P[i][1],chip:i};if(S.tanah||S.luas)$('dTanah').open=true;draw()});
 $('yrs').innerHTML=Array.from({length:10},(_,i)=>`<span>${i?i+1:'Th 1'}</span>`).join('');
-for(const i of['gaji','omzet','belanja','tanah','pbb']){
+for(const i of['gaji','omzet','belanja','tanah','pbb','ha']){
   const e=$(i);
   e.oninput=()=>{const d=e.value.replace(/\D/g,'').slice(0,13);e.value=d?f0(+d):'';set({[i]:+d})};
   e.onblur=()=>draw();
@@ -258,6 +262,7 @@ $('kawin').onchange=e=>set({kawin:+e.target.value});
 $('tang').onchange=e=>set({tang:+e.target.value});
 $('dtp').onchange=e=>set({dtp:e.target.checked});
 $('thr').onchange=e=>set({thr:e.target.checked});
+$('luas').oninput=e=>set({luas:+e.target.value});
 $('lolos').oninput=e=>set({lolos:+e.target.value},1);
 for(const [g,num,keep] of[['src',0,0],['tau',1,1],['per',1,1]])for(const b of $(g).children)b.onclick=()=>set({[g]:num?+b.dataset.v:b.dataset.v},keep);
 $('form').onsubmit=e=>e.preventDefault();
